@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Week 2 — Interactive Task Manager (Todo)</title>
+    <style>
+      :root {
+        --bg: #0f1724; /* dark navy */
+        --card: #0b1220;
+        --accent: #3b82f6;
+        --muted: #94a3b8;
+        --glass: rgba(255, 255, 255, 0.03);
+        --success: #10b981;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial;
+        background: linear-gradient(180deg, var(--bg) 0%, #051226 100%);
+        color: #e6eef8;
+        padding: 24px;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 980px;
+        background: linear-gradient(180deg, var(--card), rgba(5, 10, 20, 0.9));
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 6px 30px rgba(2, 6, 23, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.03);
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+      header h1 {
+        font-size: 20px;
+        margin: 0;
+      }
+      header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .controls {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .input-wrap {
+        flex: 1;
+        display: flex;
+        gap: 8px;
+      }
+      input[type="text"],
+      .search {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        background: var(--glass);
+        color: inherit;
+        font-size: 14px;
+      }
+      button.btn {
+        background: var(--accent);
+        border: none;
+        padding: 10px 12px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.btn.secondary {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        color: var(--muted);
+      }
+
+      .filters {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .filters button {
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .filters button.active {
+        background: rgba(59, 130, 246, 0.14);
+        color: var(--accent);
+        border: 1px solid rgba(59, 130, 246, 0.12);
+      }
+
+      .list {
+        margin-top: 6px;
+        display: grid;
+        gap: 10px;
+        max-height: 60vh;
+        overflow: auto;
+        padding-right: 6px;
+        padding-bottom: 4px;
+      }
+      .task {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 10px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.01),
+          rgba(255, 255, 255, 0.02)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease,
+          opacity 0.2s;
+      }
+      .task.enter {
+        animation: fadeUp 0.18s ease both;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .task .left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+      }
+      .checkbox {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        display: inline-grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      .checkbox.checked {
+        background: linear-gradient(90deg, var(--success), #34d399);
+        border: none;
+        color: #072018;
+      }
+      .text {
+        font-size: 15px;
+      }
+      .text.completed {
+        text-decoration: line-through;
+        color: rgba(255, 255, 255, 0.35);
+      }
+
+      .meta {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .meta button {
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 6px;
+        border-radius: 6px;
+      }
+      .meta button:hover {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .empty {
+        padding: 22px;
+        text-align: center;
+        color: var(--muted);
+        border-radius: 8px;
+        background: transparent;
+      }
+
+      /* edit input */
+      .edit-input {
+        width: 100%;
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        background: transparent;
+        color: inherit;
+      }
+
+      /* responsive */
+      @media (max-width: 700px) {
+        body {
+          padding: 12px;
+        }
+        header h1 {
+          font-size: 18px;
+        }
+        .controls {
+          flex-direction: column;
+        }
+        .input-wrap {
+          width: 100%;
+        }
+        .meta {
+          gap: 6px;
+        }
+      }
+
+      footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .count {
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" role="application">
+      <header>
+        <div>
+          <h1>Interactive Task Manager</h1>
+          <p>Week 2 — vanilla JS, DOM, localStorage</p>
+        </div>
+      </header>
+
+      <section class="controls" aria-label="controls">
+        <div class="input-wrap">
+          <input
+            id="taskInput"
+            type="text"
+            placeholder="Add a new task and press Enter"
+            aria-label="Add task input"
+          />
+          <button id="addBtn" class="btn">Add</button>
+        </div>
+
+        <input
+          id="search"
+          class="search"
+          type="text"
+          placeholder="Search tasks..."
+          aria-label="Search tasks"
+        />
+
+        <div class="filters" role="tablist" aria-label="filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="active">Active</button>
+          <button class="filter-btn" data-filter="completed">Completed</button>
+        </div>
+      </section>
+
+      <main>
+        <div id="list" class="list" aria-live="polite"></div>
+        <div id="empty" class="empty" hidden>
+          No tasks yet, add your first task
+        </div>
+      </main>
+
+      <footer>
+        <div class="count"><span id="leftCount">0</span> items</div>
+        <div class="actions">
+          <button id="clearCompleted" class="secondary">Clear completed</button>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      // ======= Simple, well-commented vanilla JS todo app =======
+
+      // DOM refs
+      const taskInput = document.getElementById("taskInput");
+      const addBtn = document.getElementById("addBtn");
+      const listEl = document.getElementById("list");
+      const emptyEl = document.getElementById("empty");
+      const filterBtns = document.querySelectorAll(".filter-btn");
+      const searchEl = document.getElementById("search");
+      const leftCountEl = document.getElementById("leftCount");
+      const clearCompletedBtn = document.getElementById("clearCompleted");
+
+      // State
+      let tasks = []; // {id, text, completed, createdAt}
+      let filter = "all";
+      let searchTerm = "";
+
+      // Local storage key
+      const STORAGE_KEY = "week2_todo_tasks_v1";
+
+      // Utility to generate short ids
+      const uid = () =>
+        Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+      // Load tasks from localStorage
+      function loadTasks() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          tasks = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          tasks = [];
+          console.error("Failed to load tasks:", e);
+        }
+      }
+
+      function saveTasks() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      }
+
+      function render() {
+        listEl.innerHTML = "";
+        const filtered = tasks
+          .filter((task) => {
+            if (filter === "active") return !task.completed;
+            if (filter === "completed") return task.completed;
+            return true;
+          })
+          .filter((task) =>
+            task.text.toLowerCase().includes(searchTerm.toLowerCase()),
+          );
+
+        if (filtered.length === 0) {
+          emptyEl.hidden = false;
+        } else {
+          emptyEl.hidden = true;
+        }
+
+        filtered.forEach((task) => {
+          const row = document.createElement("div");
+          row.className = "task enter";
+          row.dataset.id = task.id;
+
+          const left = document.createElement("div");
+          left.className = "left";
+          const cb = document.createElement("div");
+          cb.className = "checkbox" + (task.completed ? " checked" : "");
+          cb.setAttribute("role", "button");
+          cb.setAttribute("aria-label", "toggle complete");
+          cb.tabIndex = 0;
+          cb.innerHTML = task.completed ? "✓" : "";
+
+          const txtWrap = document.createElement("div");
+          txtWrap.style.flex = "1";
+          const textEl = document.createElement("div");
+          textEl.className = "text" + (task.completed ? " completed" : "");
+          textEl.textContent = task.text;
+          textEl.title = "Double-click to edit";
+          txtWrap.appendChild(textEl);
+
+          left.appendChild(cb);
+          left.appendChild(txtWrap);
+
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          const editBtn = document.createElement("button");
+          editBtn.innerHTML = "Edit";
+          const delBtn = document.createElement("button");
+          delBtn.innerHTML = "Delete";
+
+          meta.appendChild(editBtn);
+          meta.appendChild(delBtn);
+
+          row.appendChild(left);
+          row.appendChild(meta);
+
+          cb.addEventListener("click", () => toggleComplete(task.id));
+          cb.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleComplete(task.id);
+            }
+          });
+
+          delBtn.addEventListener("click", () => deleteTask(task.id));
+
+          function beginEdit() {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.value = task.text;
+            input.className = "edit-input";
+
+            txtWrap.replaceChild(input, textEl);
+            input.focus();
+            input.setSelectionRange(input.value.length, input.value.length);
+
+            function save() {
+              const val = input.value.trim();
+              if (val.length === 0) {
+                deleteTask(task.id);
+              } else {
+                updateTaskText(task.id, val);
+              }
+            }
+            function cancel() {
+              txtWrap.replaceChild(textEl, input);
+            }
+
+            input.addEventListener("keydown", (e) => {
+              if (e.key === "Enter") save();
+              if (e.key === "Escape") cancel();
+            });
+            input.addEventListener("blur", save);
+          }
+
+          editBtn.addEventListener("click", beginEdit);
+          textEl.addEventListener("dblclick", beginEdit);
+
+          listEl.appendChild(row);
+        });
+
+        leftCountEl.textContent = tasks.filter((t) => !t.completed).length;
+      }
+
+      function addTask(text) {
+        const task = {
+          id: uid(),
+          text: text.trim(),
+          completed: false,
+          createdAt: Date.now(),
+        };
+        tasks.unshift(task);
+        saveTasks();
+        render();
+      }
+      function deleteTask(id) {
+        tasks = tasks.filter((t) => t.id !== id);
+        saveTasks();
+        render();
+      }
+      function toggleComplete(id) {
+        tasks = tasks.map((t) =>
+          t.id === id ? { ...t, completed: !t.completed } : t,
+        );
+        saveTasks();
+        render();
+      }
+      function updateTaskText(id, text) {
+        tasks = tasks.map((t) => (t.id === id ? { ...t, text } : t));
+        saveTasks();
+        render();
+      }
+
+      addBtn.addEventListener("click", () => {
+        const v = taskInput.value.trim();
+        if (!v) return;
+        addTask(v);
+        taskInput.value = "";
+        taskInput.focus();
+      });
+
+      taskInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          addBtn.click();
+        }
+      });
+
+      searchEl.addEventListener("input", (e) => {
+        searchTerm = e.target.value;
+        render();
+      });
+
+      filterBtns.forEach((b) =>
+        b.addEventListener("click", (e) => {
+          filterBtns.forEach((x) => x.classList.remove("active"));
+          e.target.classList.add("active");
+          filter = e.target.dataset.filter;
+          render();
+        }),
+      );
+
+      clearCompletedBtn.addEventListener("click", () => {
+        tasks = tasks.filter((t) => !t.completed);
+        saveTasks();
+        render();
+      });
+
+      loadTasks();
+      render();
+    </script>
+  </body>
+</html>
